@@ -51,7 +51,10 @@ const uploadsPath = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsPath)) fs.mkdirSync(uploadsPath, { recursive: true });
 
 // Serve uploaded images
-app.use('/uploads', express.static(uploadsPath));
+app.use('/uploads', express.static(uploadsPath, {
+  maxAge: '1y',
+  immutable: true
+}));
 
 
 // -------------------- API ROUTES --------------------

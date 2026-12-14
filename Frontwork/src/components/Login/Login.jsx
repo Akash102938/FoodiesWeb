@@ -102,9 +102,11 @@ function Login({ onLoginSuccess, onClose }) {
           <button
             type='button'
             onClick={toggleShowPassword}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
             className='absolute right-3 top-1/2 transform -translate-y-1/2 text-amber-400'
           >
-            {showPassword ? <FaEyeSlash /> : <FaEye />}
+            {showPassword ? <FaEye /> : <FaEyeSlash />}
           </button>
         </div>
 

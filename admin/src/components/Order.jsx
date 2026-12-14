@@ -3,6 +3,21 @@ import axios from 'axios';
 import { layoutClasses, tableClasses, statusStyles, paymentMethodDetails, iconMap } from '../assets/dummyadmin';
 import { FiBox, FiUser } from 'react-icons/fi';
 
+const API_BASE_URL = 'https://foodiesweb-1.onrender.com';
+
+const getItemImageUrl = (imageUrl) => {
+  if (typeof imageUrl !== 'string' || !imageUrl.trim()) return '';
+
+  const normalized = imageUrl.trim().replace(/\\/g, '/');
+  if (/^https?:\/\//i.test(normalized)) return normalized;
+
+  const imagePath = normalized.startsWith('/uploads/')
+    ? normalized
+    : `/uploads/${normalized.replace(/^\/+/, '')}`;
+
+  return new URL(imagePath, `${API_BASE_URL}/`).href;
+};
+
 function Order() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +70,7 @@ function Order() {
   try {
     const token = localStorage.getItem("adminToken");
 
-    const res = await axios.put(
+    await axios.put(
       `https://foodiesweb-1.onrender.com/api/orders/update/${orderId}`,
       { status: newStatus },
       { headers: { Authorization: `Bearer ${token}` } }
@@ -144,7 +159,7 @@ function Order() {
                           {order.items.map((itm, idx) => (
                             <div key={idx} className="flex items-center gap-3 rounded-lg">
                               <img
-                                src={`https://foodiesweb-1.onrender.com/${itm.item.imageUrl?.replace(/\\/g, "/")}`}
+                                src={getItemImageUrl(itm.item.imageUrl)}
                                 alt={itm.item.name}
                                 className="w-10 h-10 object-cover rounded-lg"
                               />

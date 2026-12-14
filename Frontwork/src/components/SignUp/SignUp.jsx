@@ -79,8 +79,10 @@ function SignUp() {
               className='w-full px-4 py-3 rounded-lg bg-[#2D1B0E] text-amber-100 placeholder-amber-400' required />
 
             <button type="button" onClick={toggleShowPassword}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
               className='absolute inset-y-0 right-4 flex items-center text-amber-400'>
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
+              {showPassword ? <FaEye /> : <FaEyeSlash />}
             </button>
           </div>
 

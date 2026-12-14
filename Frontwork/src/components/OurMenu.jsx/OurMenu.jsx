@@ -119,8 +119,9 @@ function OurMenu() {
                   <img
                     src={item.image || item.imageUrl || fallbackImage}
                     alt={item.name}
+                    onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
                     onError={(e) => (e.currentTarget.src = fallbackImage)}
-                    className="max-h-full max-w-full object-contain transition-all duration-75"
+                    className="food-image-reveal max-h-full max-w-full object-contain"
                   />
                 </div>
 

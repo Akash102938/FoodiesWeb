@@ -65,8 +65,9 @@ function SpecialOffer() {
                   <img
                     src={item.imageUrl}
                     alt={item.name}
+                    onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
                     onError={(e) => { if (e.currentTarget) e.currentTarget.src = fallbackImage }}
-                    className="w-full h-full object-cover brightness-90 group-hover:brightness-110 transition-all duration-500"
+                    className="food-image-reveal w-full h-full object-cover brightness-90 group-hover:brightness-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/90" />
 

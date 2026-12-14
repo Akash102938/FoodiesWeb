@@ -69,11 +69,12 @@ function OurHomeMenu() {
                     style={{'--index': i}}>
                        <div className='relative h-48 sm:h-56 md:h-60 flex items-center justify-center bg-black/10'>
                               <img
-  src={item.imageUrl}
-  alt={item.name}
-  onError={(e) => { e.currentTarget.src = fallbackImage }}
-  className="max-h-full max-w-full object-contain transition-all duration-75"
-/>
+                                src={item.imageUrl}
+                                alt={item.name}
+                                onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
+                                onError={(e) => { e.currentTarget.src = fallbackImage }}
+                                className="food-image-reveal max-h-full max-w-full object-contain"
+                              />
 
 
                        </div>

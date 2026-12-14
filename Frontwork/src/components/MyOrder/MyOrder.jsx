@@ -199,8 +199,9 @@ function MyOrder() {
                                                                             : fallbackImage
                                                                 }
                                                                 alt={entry.item.name}
+                                                                onLoad={e => e.currentTarget.classList.add('is-loaded')}
                                                                 onError={e => (e.currentTarget.src = fallbackImage)}
-                                                                className="w-10 h-10 object-cover rounded-lg"
+                                                                className="food-image-reveal w-10 h-10 object-cover rounded-lg"
                                                             />
                                                             <div className="flex-1">
                                                                 <span className="text-amber-100 text-sm">{entry.item.name}</span>

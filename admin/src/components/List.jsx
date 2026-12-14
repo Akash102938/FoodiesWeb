@@ -74,7 +74,14 @@ function List() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item._id} className={styles.tr}>
-                    <td><img src={item.imageUrl} alt={item.name} className={styles.img} /></td>
+                    <td>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
+                        className={`food-image-reveal ${styles.img}`}
+                      />
+                    </td>
                     <td className={styles.nameCell}>
                       <div className='space-y-1'>
                         <p className={styles.nameText}>{item.name}</p>

@@ -161,7 +161,8 @@ function Order() {
                               <img
                                 src={getItemImageUrl(itm.item.imageUrl)}
                                 alt={itm.item.name}
-                                className="w-10 h-10 object-cover rounded-lg"
+                                onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
+                                className="food-image-reveal w-10 h-10 object-cover rounded-lg"
                               />
                               <div className="flex-1">
                                 <span className="text-amber-100/80 text-sm block truncate">

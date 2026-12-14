@@ -62,7 +62,8 @@ function CartPage() {
                       <img
                         src={buildImageUrl(item.imageUrl || item.image)}
                         alt={item.name}
-                        className="w-full h-full object-contain"
+                        onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
+                        className="food-image-reveal w-full h-full object-contain"
                         onError={(e) => (e.currentTarget.src = fallbackImage)}
                       />
                     </div>
@@ -156,7 +157,8 @@ function CartPage() {
             <img
               src={selectedImage}
               alt="Full View"
-              className="max-w-[90vw] max-h-[90vh] rounded-lg object-contain"
+              onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
+              className="food-image-reveal max-w-[90vw] max-h-[90vh] rounded-lg object-contain"
             />
 
             <button

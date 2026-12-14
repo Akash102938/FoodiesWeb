@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useReducer } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react'
 import axios from 'axios'
 
 const CartContext = createContext();
@@ -43,6 +43,18 @@ const initializer=()=>{
 
 export const CartProvider = ({children})=>{
   const [cartItems, dispatch] = useReducer(cartReducer, [], initializer)
+  const cartRequestVersion = useRef(0)
+  const pendingCartRequests = useRef(new Set())
+
+  const trackCartRequest = useCallback((request)=>{
+    pendingCartRequests.current.add(request)
+    request.then(
+      () => pendingCartRequests.current.delete(request),
+      () => pendingCartRequests.current.delete(request)
+    )
+    return request
+  },[])
+
   //PERIST CART STATE TO LOCALSTORAGE
   useEffect(()=>{
     localStorage.setItem('cart', JSON.stringify(cartItems));
@@ -51,56 +63,78 @@ export const CartProvider = ({children})=>{
   //HYDRATE FROM SERVER API
   useEffect(() => {
    const token = localStorage.getItem('authToken')
+   const requestVersion = cartRequestVersion.current
    axios.get('https://foodiesweb-1.onrender.com/api/cart',{
     withCredentials: true,
     headers: {Authorization: `Bearer ${token}`},
    })
-  .then(res => dispatch({type: 'HYDRATE_CART', payload: res.data}))
+  .then(res => {
+    if (requestVersion === cartRequestVersion.current) {
+      dispatch({type: 'HYDRATE_CART', payload: res.data})
+    }
+  })
   .catch(err => {if(err.response?.status !== 401) console.error(err)})
   }, [])
   
 
   //DISPATCHER WRAPPED WITH USECALLBACK FOR PERFORMANCE
   const addToCart = useCallback(async(item,qty)=>{
+    const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    const res= await axios.post(
+    const res= await trackCartRequest(axios.post(
       'https://foodiesweb-1.onrender.com/api/cart',
       {itemId: item._id, quantity: qty},
       {
         withCredentials: true,
         headers: {Authorization: `Bearer ${token}`}
       }
-    )
-    dispatch({type: 'ADD_ITEM', payload:res.data})
-  },[])
+    ))
+    if (requestVersion === cartRequestVersion.current) {
+      dispatch({type: 'ADD_ITEM', payload:res.data})
+    }
+  },[trackCartRequest])
 
   const removeFromCart = useCallback(async _id=>{
+    const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    await axios.delete(
+    await trackCartRequest(axios.delete(
       `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
       {
         withCredentials: true,
         headers: {Authorization: `Bearer ${token}`}
       }
-    )
-    dispatch({type: 'REMOVE_ITEM', payload:_id})
-  },[])
+    ))
+    if (requestVersion === cartRequestVersion.current) {
+      dispatch({type: 'REMOVE_ITEM', payload:_id})
+    }
+  },[trackCartRequest])
 
   const updateQuantity = useCallback(async (_id,qty)=>{
+    const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    const res = await axios.put(
+    const res = await trackCartRequest(axios.put(
       `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
       {quantity: qty},
       {
         withCredentials: true,
         headers: {Authorization: `Bearer ${token}`}
       }
-    )
-    dispatch({type: 'UPDATE_ITEM', payload:res.data})
-  },[])
+    ))
+    if (requestVersion === cartRequestVersion.current) {
+      dispatch({type: 'UPDATE_ITEM', payload:res.data})
+    }
+  },[trackCartRequest])
 
   const clearCart = useCallback(async ()=>{
     const token = localStorage.getItem('authToken')
+    const requestVersion = cartRequestVersion.current
+    if (!token) {
+      cartRequestVersion.current += 1
+      dispatch({type: 'CLEAR_CART'})
+      return
+    }
+
+    await Promise.allSettled([...pendingCartRequests.current])
     await axios.post(
        'https://foodiesweb-1.onrender.com/api/cart/clear',
        {},
@@ -109,8 +143,16 @@ export const CartProvider = ({children})=>{
         headers: {Authorization: `Bearer ${token}`}
        }
     )
-    dispatch({type: 'CLEAR_CART'})
+    if (requestVersion === cartRequestVersion.current) {
+      cartRequestVersion.current += 1
+      dispatch({type: 'CLEAR_CART'})
+    }
   },[])
+
+ const resetCart = useCallback(()=>{
+  cartRequestVersion.current += 1
+  dispatch({type: 'CLEAR_CART'})
+ },[])
 
  const totalItems = cartItems.reduce((sum,ci)=> sum + ci.quantity,0);
  const totalAmount= cartItems.reduce((sum,ci)=>{
@@ -126,6 +168,7 @@ export const CartProvider = ({children})=>{
       removeFromCart,
       updateQuantity,
       clearCart,
+      resetCart,
       totalItems,
       totalAmount,
     }}>

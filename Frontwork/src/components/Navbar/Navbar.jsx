@@ -16,7 +16,7 @@ import Login from '../Login/Login';
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const { totalItems, clearCart } = useCart()
+  const { totalItems, clearCart, resetCart } = useCart()
   const [showLoginModel , setShowLoginModel] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
@@ -39,14 +39,15 @@ function Navbar() {
   }
 
   const handleLogout = ()=>{
+    const serverCartClear = clearCart()
+    resetCart()
+    serverCartClear.catch(error => console.error('Failed to clear cart on logout:', error))
+
     // Clear all auth and user data from localStorage
     localStorage.removeItem('loginData');
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
     localStorage.removeItem('cart');
-    
-    // Clear cart from context
-    clearCart();
     
     // Update auth state
     setIsAuthenticated(false);

@@ -7,16 +7,28 @@ import FloatingParticle from '../FloatingParticle/FloatingParticle.jsx';
 import fallbackImage from '../../assets/AboutImage.png';
 import axios from 'axios';
 
+const previewItems = [...cardData, ...additionalData].map(item => ({
+  ...item,
+  _id: `preview-${item.id}`,
+  name: item.title,
+  imageUrl: item.image,
+  price: Number(item.price.replace(/[^\d.]/g, '')),
+  isPreview: true,
+}));
+
 function SpecialOffer() {
   const [showAll, setShowAll] = useState(false);
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(previewItems);
   const { addToCart, updateQuantity, removeFromCart, cartItems } = useCart();
 
   // FETCH MENU FROM BACKEND
   useEffect(() => {
     axios
       .get('https://foodiesweb-1.onrender.com/api/items')
-      .then(res => setItems(res.data.items ?? res.data))
+      .then(res => {
+        const menuItems = res.data.items ?? res.data;
+        if (Array.isArray(menuItems)) setItems(menuItems);
+      })
       .catch(err => console.error(err));
   }, []);
 
@@ -67,6 +79,8 @@ function SpecialOffer() {
                     alt={item.name}
                     onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
                     onError={(e) => { if (e.currentTarget) e.currentTarget.src = fallbackImage }}
+                    loading="eager"
+                    fetchPriority={displayList.indexOf(item) === 0 ? 'high' : 'auto'}
                     className="food-image-reveal w-full h-full object-cover brightness-90 group-hover:brightness-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/90" />
@@ -126,12 +140,13 @@ function SpecialOffer() {
                       </div>
                     ) : (
                       <button
+                        disabled={item.isPreview}
                         onClick={() => handleAddToCart(item)}
-                        className={`${addButtonBase} ${addButtonHover} ${commonTransition}`}
+                        className={`${addButtonBase} ${addButtonHover} ${commonTransition} disabled:cursor-wait disabled:opacity-60`}
                       >
                         <div className="absolute inset-0 bg-graadient-to-r from-amber-500/20 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
                         <FaPlus className="text-lg" />
-                        <span className="relative z-10">Add</span>
+                        <span className="relative z-10">{item.isPreview ? 'Loading' : 'Add'}</span>
                       </button>
                     )}
                   </div>

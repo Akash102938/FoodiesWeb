@@ -8,12 +8,18 @@ import fallbackImage from '../../assets/AboutImage.png'
 import axios from 'axios';
 
 const categories = ['Breakfast', 'Lunch', 'Dinner','Mexican', 'Italian', 'Desserts', 'Drinks']
+const previewMenuData = Object.fromEntries(
+  Object.entries(dummyMenuData).map(([category, items]) => [
+    category,
+    items.map(item => ({ ...item, isPreview: true })),
+  ])
+)
 
 function OurHomeMenu() {
   const [activeCategory, setActiveCartegory] = useState(categories[0])
  
   const {cartItems, addToCart, removeFromCart,updateQuantity} = useCart()
-  const [menuData,setMenuData] = useState({});
+  const [menuData,setMenuData] = useState(previewMenuData);
 
   useEffect(()=>{
     axios.get('https://foodiesweb-1.onrender.com/api/items')
@@ -61,18 +67,21 @@ function OurHomeMenu() {
             </div>
             <div className='grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 '>
               {displayItems.map((item,i)=>{
-                const qty = getQuantity(item._id);
-                const cartEntry = getCartEntry(item._id)
+                const itemId = item._id || item.id;
+                const qty = getQuantity(itemId);
+                const cartEntry = getCartEntry(itemId)
                 return(
                     <div key={item.id} className='relative bg-amber-900/20 rounded-2xl overflow-hidden border
                     border-amber-800/30 backdrop-blur-sm flex flex-col transition-all duration-500'
                     style={{'--index': i}}>
                        <div className='relative h-48 sm:h-56 md:h-60 flex items-center justify-center bg-black/10'>
                               <img
-                                src={item.imageUrl}
+                                src={item.imageUrl || item.image}
                                 alt={item.name}
                                 onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
                                 onError={(e) => { e.currentTarget.src = fallbackImage }}
+                                loading="lazy"
+                                decoding="async"
                                 className="food-image-reveal max-h-full max-w-full object-contain"
                               />
 
@@ -112,13 +121,14 @@ function OurHomeMenu() {
                                 </>
                             ) :(
                               <button
+                              disabled={item.isPreview}
                               onClick={()=> addToCart(item,1)}
                                className='bg-amber-900/40 px-4 py-1.5 rounded-full
                               font-cinzel text-xs uppercase sm:text-sm tracking-wider transition-transform duration-300
                               hover:scale-110 hover:shadow-lg hover:shadow-amber-900/20 relative overflow-hidden
-                              border border-amber-800/50'>
+                              border border-amber-800/50 disabled:cursor-wait disabled:opacity-60'>
                                   <span className='relative z-10 text-xs text-black'>
-                                    Add to Cart
+                                    {item.isPreview ? 'Loading menu...' : 'Add to Cart'}
                                   </span>
                               </button>
                             )}

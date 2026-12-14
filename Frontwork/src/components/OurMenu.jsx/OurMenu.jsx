@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useCart } from "../../CartContext/CartContext";
 import fallbackImage from "../../assets/AboutImage.png";
+import { dummyMenuData } from "../../assets/OmhDD";
 import axios from "axios";
 
 import { FaPlus, FaMinus } from "react-icons/fa";
@@ -8,6 +9,13 @@ import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 
 import "./OurMenu.css";
+
+const previewMenuData = Object.fromEntries(
+  Object.entries(dummyMenuData).map(([category, items]) => [
+    category,
+    items.map(item => ({ ...item, isPreview: true })),
+  ])
+);
 
 const categories = [
   "Breakfast",
@@ -22,7 +30,7 @@ const categories = [
 function OurMenu() {
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
-  const [menuData, setMenuData] = useState({});
+  const [menuData, setMenuData] = useState(previewMenuData);
 
   // ===========================
   // LOAD MENU ITEMS
@@ -60,6 +68,8 @@ function OurMenu() {
   // HANDLE ADD TO CART WITH LOGIN CHECK
   // ===========================
   const handleAddToCart = (item) => {
+    if (item.isPreview) return;
+
     const token = localStorage.getItem("authToken");
 
     if (!token) {
@@ -107,12 +117,13 @@ function OurMenu() {
         {/* MENU ITEMS */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
           {displayItems.map((item) => {
-            const cartEntry = getCartEntry(item._id);
-            const quantity = getQuantity(item._id);
+            const itemId = item._id || item.id;
+            const cartEntry = getCartEntry(itemId);
+            const quantity = getQuantity(itemId);
 
             return (
               <div
-                key={item._id}
+                key={itemId}
                 className="relative bg-amber-900/20 rounded-2xl overflow-hidden border border-amber-800/30 backdrop-blur-sm flex flex-col transition-all duration-500"
               >
                 <div className="relative h-48 sm:h-56 md:h-60 flex items-center justify-center bg-black/10">
@@ -121,6 +132,8 @@ function OurMenu() {
                     alt={item.name}
                     onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
                     onError={(e) => (e.currentTarget.src = fallbackImage)}
+                    loading="lazy"
+                    decoding="async"
                     className="food-image-reveal max-h-full max-w-full object-contain"
                   />
                 </div>
@@ -172,11 +185,12 @@ function OurMenu() {
                       </>
                     ) : (
                       <motion.button
+                        disabled={item.isPreview}
                         whileTap={{ scale: 0.9 }}
                         whileHover={{ scale: 1.1 }}
                         transition={{ duration: 0.2 }}
                         onClick={() => handleAddToCart(item)}
-                        className="relative overflow-hidden bg-amber-900/40 px-4 py-1.5 rounded-full font-cinzel text-xs uppercase sm:text-sm tracking-wider border border-amber-800/40 transition-all duration-300"
+                        className="relative overflow-hidden bg-amber-900/40 px-4 py-1.5 rounded-full font-cinzel text-xs uppercase sm:text-sm tracking-wider border border-amber-800/40 transition-all duration-300 disabled:cursor-wait disabled:opacity-60"
                       >
                         <motion.span
                           className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -184,7 +198,9 @@ function OurMenu() {
                           whileHover={{ x: "150%" }}
                           transition={{ duration: 1 }}
                         />
-                        <span className="relative z-10 text-black">Add to Cart</span>
+                        <span className="relative z-10 text-black">
+                          {item.isPreview ? "Loading menu..." : "Add to Cart"}
+                        </span>
                       </motion.button>
                     )}
                   </div>

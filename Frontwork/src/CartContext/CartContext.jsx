@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react'
 import axios from 'axios'
+import toast from 'react-hot-toast'
 
 const CartContext = createContext();
 // REDUCER HANDLING CART ACTIONS LIKE ADD,REMOVE,UPDATE QUNATITY AND ITEMS.
@@ -11,7 +12,7 @@ const cartReducer = (state,action)=>{
       const {_id,item,quantity} = action.payload;
       const exists = state.find(ci => ci._id === _id);
       if(exists){
-        return state.map(ci => ci._id  === _id ? {...ci, quantity: ci.quantity + quantity} : ci)
+        return state.map(ci => ci._id  === _id ? {...ci, item, quantity} : ci)
       }
       return [...state, {_id,item,quantity}];
     }
@@ -81,47 +82,73 @@ export const CartProvider = ({children})=>{
   const addToCart = useCallback(async(item,qty)=>{
     const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    const res= await trackCartRequest(axios.post(
-      'https://foodiesweb-1.onrender.com/api/cart',
-      {itemId: item._id, quantity: qty},
-      {
-        withCredentials: true,
-        headers: {Authorization: `Bearer ${token}`}
+    if (!token) {
+      toast.error('Please log in to add items to your cart.')
+      return false
+    }
+
+    try {
+      const res = await trackCartRequest(axios.post(
+        'https://foodiesweb-1.onrender.com/api/cart',
+        {itemId: item._id, quantity: qty},
+        {
+          withCredentials: true,
+          headers: {Authorization: `Bearer ${token}`}
+        }
+      ))
+      if (requestVersion === cartRequestVersion.current) {
+        dispatch({type: 'ADD_ITEM', payload:res.data})
       }
-    ))
-    if (requestVersion === cartRequestVersion.current) {
-      dispatch({type: 'ADD_ITEM', payload:res.data})
+      return true
+    } catch (error) {
+      console.error('Failed to add item to cart:', error)
+      toast.error(error.response?.data?.message || 'Could not add this item to your cart.')
+      return false
     }
   },[trackCartRequest])
 
   const removeFromCart = useCallback(async _id=>{
     const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    await trackCartRequest(axios.delete(
-      `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
-      {
-        withCredentials: true,
-        headers: {Authorization: `Bearer ${token}`}
+    try {
+      await trackCartRequest(axios.delete(
+        `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
+        {
+          withCredentials: true,
+          headers: {Authorization: `Bearer ${token}`}
+        }
+      ))
+      if (requestVersion === cartRequestVersion.current) {
+        dispatch({type: 'REMOVE_ITEM', payload:_id})
       }
-    ))
-    if (requestVersion === cartRequestVersion.current) {
-      dispatch({type: 'REMOVE_ITEM', payload:_id})
+      return true
+    } catch (error) {
+      console.error('Failed to remove cart item:', error)
+      toast.error(error.response?.data?.message || 'Could not remove this item from your cart.')
+      return false
     }
   },[trackCartRequest])
 
   const updateQuantity = useCallback(async (_id,qty)=>{
     const requestVersion = cartRequestVersion.current
     const token = localStorage.getItem('authToken')
-    const res = await trackCartRequest(axios.put(
-      `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
-      {quantity: qty},
-      {
-        withCredentials: true,
-        headers: {Authorization: `Bearer ${token}`}
+    try {
+      const res = await trackCartRequest(axios.put(
+        `https://foodiesweb-1.onrender.com/api/cart/${_id}`,
+        {quantity: qty},
+        {
+          withCredentials: true,
+          headers: {Authorization: `Bearer ${token}`}
+        }
+      ))
+      if (requestVersion === cartRequestVersion.current) {
+        dispatch({type: 'UPDATE_ITEM', payload:res.data})
       }
-    ))
-    if (requestVersion === cartRequestVersion.current) {
-      dispatch({type: 'UPDATE_ITEM', payload:res.data})
+      return true
+    } catch (error) {
+      console.error('Failed to update cart quantity:', error)
+      toast.error(error.response?.data?.message || 'Could not update the cart quantity.')
+      return false
     }
   },[trackCartRequest])
 

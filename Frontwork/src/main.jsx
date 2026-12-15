@@ -3,11 +3,13 @@ import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { CartProvider } from './CartContext/CartContext.jsx'
+import { Toaster } from 'react-hot-toast'
 
 createRoot(document.getElementById('root')).render(
   <CartProvider>
      <BrowserRouter>
      <App/>
+     <Toaster position="top-center" />
     </BrowserRouter>
   </CartProvider>
  

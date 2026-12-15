@@ -80,8 +80,9 @@ function OurMenu() {
       return;
     }
 
-    addToCart(item, 1);
-    toast.success("Added to cart!");
+    addToCart(item, 1).then(added => {
+      if (added) toast.success("Added to cart!");
+    });
   };
 
   return (

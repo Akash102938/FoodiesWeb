@@ -82,7 +82,9 @@ function CartPage() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() =>
-                          updateQuantity(_id, Math.max(1, quantity - 1))
+                          quantity > 1
+                            ? updateQuantity(_id, quantity - 1)
+                            : removeFromCart(_id)
                         }
                         className="w-8 h-8 rounded-full bg-amber-900/40 flex items-center justify-center active:scale-95"
                       >

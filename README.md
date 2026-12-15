@@ -82,6 +82,16 @@ PORT=4000
 
 The frontends currently use the deployed API URL (`https://foodiesweb-1.onrender.com`) in their API requests. To run them against a local API instead, update those API base URLs in the frontend/admin source and allow the local Vite origins in the backend CORS list.
 
+### Persisting uploaded menu photos on Render
+
+The backend stores uploaded photos on disk. Render's default service filesystem is temporary, so configure a persistent disk for the backend service before uploading menu photos:
+
+1. Attach a persistent disk to the backend service and set its mount path to `/var/data`.
+2. Add the backend environment variable `UPLOADS_DIR=/var/data/uploads`.
+3. Redeploy the backend, then upload any photos that were already missing.
+
+The backend reads and serves uploads from `UPLOADS_DIR`. Without a persistent disk, uploaded image files may disappear when the service restarts or redeploys, even though their menu records remain in MongoDB.
+
 ## Run locally
 
 Open three terminals from the repository root.

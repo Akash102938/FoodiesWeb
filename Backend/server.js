@@ -2,10 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 import { connectDB } from './config/db.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import fs from 'fs';
 import cookieParser from 'cookie-parser';
+import { uploadsPath } from './config/uploadStorage.js';
 
 // ROUTES
 import userRouter from './routes/userRoute.js';
@@ -16,8 +15,7 @@ import orderRouter from './routes/orderRoute.js';
 const app = express();
 const port = process.env.PORT || 4000;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+app.set('trust proxy', 1);
 
 // -------------------- CORS FIX --------------------
 const allowedOrigins = [
@@ -46,8 +44,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // -------------------- IMAGES STATIC SERVE FIX --------------------
-const uploadsPath = path.join(__dirname, 'uploads');
-
 if (!fs.existsSync(uploadsPath)) fs.mkdirSync(uploadsPath, { recursive: true });
 
 // Serve uploaded images

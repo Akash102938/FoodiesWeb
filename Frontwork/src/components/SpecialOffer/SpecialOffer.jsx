@@ -7,6 +7,9 @@ import FloatingParticle from '../FloatingParticle/FloatingParticle.jsx';
 import fallbackImage from '../../assets/AboutImage.png';
 import axios from 'axios';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://foodiesweb-1.onrender.com').replace(/\/$/, '');
+const MENU_CACHE_KEY = 'foodies-special-menu';
+
 const previewItems = [...cardData, ...additionalData].map(item => ({
   ...item,
   _id: `preview-${item.id}`,
@@ -16,18 +19,30 @@ const previewItems = [...cardData, ...additionalData].map(item => ({
   isPreview: true,
 }));
 
+const getCachedItems = () => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(MENU_CACHE_KEY));
+    return Array.isArray(cached) && cached.length ? cached : previewItems;
+  } catch {
+    return previewItems;
+  }
+};
+
 function SpecialOffer() {
   const [showAll, setShowAll] = useState(false);
-  const [items, setItems] = useState(previewItems);
+  const [items, setItems] = useState(getCachedItems);
   const { addToCart, updateQuantity, removeFromCart, cartItems } = useCart();
 
   // FETCH MENU FROM BACKEND
   useEffect(() => {
     axios
-      .get('https://foodiesweb-1.onrender.com/api/items')
+      .get(`${API_BASE_URL}/api/items`, { timeout: 15000 })
       .then(res => {
         const menuItems = res.data.items ?? res.data;
-        if (Array.isArray(menuItems)) setItems(menuItems);
+        if (Array.isArray(menuItems) && menuItems.length) {
+          setItems(menuItems);
+          localStorage.setItem(MENU_CACHE_KEY, JSON.stringify(menuItems));
+        }
       })
       .catch(err => console.error(err));
   }, []);
@@ -113,7 +128,7 @@ function SpecialOffer() {
                   {/* ADD TO CART BUTTON / QTY CONTROLS */}
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-2xl font-bold text-amber-400 flex-1">
-                      {Number(item.price).toFixed(2)}
+                      {Number(String(item.price ?? '').replace(/[^\d.]/g, '') || 0).toFixed(2)}
                     </span>
 
                     {qty > 0 ? (

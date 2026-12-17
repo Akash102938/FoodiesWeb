@@ -31,14 +31,30 @@ export const createItem = async (req, res, next) => {
 export const getItems = async (req, res, next) => {
   try {
     const items = await itemModel.find().sort({ createdAt: -1 });
-    const host = `${req.protocol}://${req.get('host')}`;
+    const forwardedProto = req.get('x-forwarded-proto');
+    const protocol = (forwardedProto || req.protocol).split(',')[0].trim();
+    const host = `${protocol}://${req.get('host')}`;
 
-    // ❌ You used itemModel.applyTimestamps (which doesn’t exist)
-    // ✅ Instead, map over items to attach full URLs
-    const withFullUrl = items.map(i => ({
-      ...i.toObject(),
-      imageUrl: i.imageUrl ? host + i.imageUrl : '',
-    }));
+    const withFullUrl = items.map(i => {
+      const item = i.toObject();
+      if (!item.imageUrl) return item;
+
+      if (/^https?:\/\//i.test(item.imageUrl)) {
+        try {
+          const image = new URL(item.imageUrl);
+          if (image.hostname === 'localhost' || image.hostname === '127.0.0.1') {
+            item.imageUrl = `${host}${image.pathname}`;
+          }
+        } catch {
+          // Keep malformed/external values from becoming fabricated URLs.
+        }
+      } else {
+        const path = item.imageUrl.startsWith('/') ? item.imageUrl : `/${item.imageUrl}`;
+        item.imageUrl = `${host}${path}`;
+      }
+
+      return item;
+    });
 
     res.json(withFullUrl);
   } catch (error) {

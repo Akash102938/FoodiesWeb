@@ -13,7 +13,7 @@ const orderItemSchema = new mongoose.Schema({
     },
     imageUrl: {
       type: String,
-      required: true
+      default: ''
     }
   },
   quantity: {

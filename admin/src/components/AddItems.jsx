@@ -62,8 +62,7 @@ function AddItems() {
 
       const res = await axios.post(
         'https://foodiesweb-1.onrender.com/api/items',
-        payload,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        payload
       );
 
       alert('Item added successfully!');
